@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulsePlay — App Mockup</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #070709; }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+
+
+const C = {
+  bg: "#0C0C0F",
+  surface: "#111116",
+  elevated: "#18181F",
+  border: "#222230",
+  white: "#EEEEF5",
+  dim: "#8888A0",
+  muted: "#444458",
+  accent: "#C8F04A",
+  accentDim: "#C8F04A18",
+  accentMid: "#C8F04A33",
+  gold: "#E8C97A",
+  goldDim: "#E8C97A12",
+  blue: "#5B8EFF",
+  blueDim: "#5B8EFF15",
+  red: "#FF5A5A",
+};
+
+const FONT = "'Outfit', sans-serif";
+const mono = (size, weight = 700) => ({ fontFamily: FONT, fontSize: size, fontWeight: weight, letterSpacing: "-0.02em" });
+
+// ── Interest config ───────────────────────────────────────
+const INTERESTS = [
+  { id: "gaming",     label: "Gaming",        emoji: "🎮", color: "#7C6EFF" },
+  { id: "music",      label: "Musik",          emoji: "🎵", color: "#FF6B9D" },
+  { id: "travel",     label: "Resor",          emoji: "✈️", color: "#4ECDC4" },
+  { id: "health",     label: "Hälsa & träning",emoji: "💪", color: "#06D6A0" },
+  { id: "food",       label: "Mat & dryck",    emoji: "☕", color: "#F59E0B" },
+  { id: "tech",       label: "Tech",           emoji: "💻", color: "#5B8EFF" },
+  { id: "film",       label: "Film & serier",  emoji: "🎬", color: "#EF4444" },
+  { id: "fashion",    label: "Mode",           emoji: "👟", color: "#EC4899" },
+  { id: "sustainability", label: "Hållbarhet", emoji: "🌱", color: "#22C55E" },
+];
+
+
+// ── Partner / affiliate config ────────────────────────────
+const PARTNERS = [
+  { id: "lollan",    name: "LöLLan Gaming",       emoji: "🎮", color: "#7C6EFF", members: 1240, category: "Gaming community" },
+  { id: "ifk",       name: "IFK Göteborg Support", emoji: "⚽", color: "#4ECDC4", members: 3800, category: "Idrottsförening"    },
+  { id: "veganistan",name: "Veganistan Sverige",   emoji: "🌱", color: "#22C55E", members: 890,  category: "Livsstilsklubb"    },
+  { id: "techsweden", name: "Tech Sweden Hub",     emoji: "💻", color: "#5B8EFF", members: 2100, category: "Tech-community"    },
+];
+
+// ── Prize catalogue keyed by interest ────────────────────
+const PRIZE_CATALOGUE = {
+  gaming:  [
+    { name: "Xbox Game Pass 3 mån",   pts: 900,  pulse: true  },
+    { name: "Steam-presentkort 200 kr", pts: 600, pulse: true  },
+    { name: "Razer-headset",           pts: 3200, pulse: true  },
+    { name: "Discord Nitro 1 mån",     pts: 300,  pulse: false },
+  ],
+  music:   [
+    { name: "Spotify Premium 3 mån",   pts: 800,  pulse: true  },
+    { name: "Tidal HiFi 1 mån",        pts: 400,  pulse: true  },
+    { name: "Konsertbiljetter ×2",      pts: 2500, pulse: true  },
+    { name: "Bose QuietComfort Buds",   pts: 3000, pulse: true  },
+  ],
+  travel:  [
+    { name: "SJ Resekort 500 kr",      pts: 1200, pulse: true  },
+    { name: "Airbnb-kredit 500 kr",    pts: 1400, pulse: true  },
+    { name: "Ryanair-voucher 300 kr",  pts: 900,  pulse: true  },
+    { name: "Reseguide-prenumeration", pts: 300,  pulse: false },
+  ],
+  health:  [
+    { name: "Gymkort 1 månad",         pts: 1000, pulse: true  },
+    { name: "Yoga online 30 dagar",    pts: 400,  pulse: false },
+    { name: "Whoop-armband",           pts: 3500, pulse: true  },
+    { name: "Myprotein-paket",         pts: 600,  pulse: true  },
+  ],
+  food:    [
+    { name: "Oatly-paket 12-pack",     pts: 300,  pulse: false },
+    { name: "HelloFresh 2 veckor",     pts: 900,  pulse: true  },
+    { name: "Systembolaget-presentkort 300 kr", pts: 800, pulse: true },
+    { name: "Kaffeprenumeration 1 mån",pts: 500,  pulse: false },
+  ],
+  tech:    [
+    { name: "AirPods Pro",             pts: 3500, pulse: true  },
+    { name: "Anker-laddare kit",       pts: 500,  pulse: false },
+    { name: "Raspberry Pi 5",          pts: 1200, pulse: true  },
+    { name: "Apple TV+ 3 mån",         pts: 400,  pulse: false },
+  ],
+  film:    [
+    { name: "Netflix 3 månader",       pts: 1200, pulse: true  },
+    { name: "SF-biobiljetter ×2",      pts: 600,  pulse: true  },
+    { name: "HBO Max 2 mån",           pts: 700,  pulse: true  },
+    { name: "Blu-ray samlarbox",       pts: 800,  pulse: true  },
+  ],
+  fashion: [
+    { name: "ASOS-kredit 300 kr",      pts: 700,  pulse: true  },
+    { name: "Klarna-kredit 200 kr",    pts: 500,  pulse: false },
+    { name: "Nike-presentkort 500 kr", pts: 1100, pulse: true  },
+    { name: "Vinted Plus 3 mån",       pts: 300,  pulse: false },
+  ],
+  sustainability: [
+    { name: "Oatly-paket 12-pack",     pts: 300,  pulse: false },
+    { name: "Too Good To Go-kredit",   pts: 400,  pulse: false },
+    { name: "Patagonia-presentkort 500 kr", pts: 1400, pulse: true },
+    { name: "Plantbase månadslåda",    pts: 600,  pulse: true  },
+  ],
+};
+
+// ── Knowledge questions keyed by interest ─────────────────
+const KNOWLEDGE_QS = {
+  gaming:  { q: "Vilket år lanserades det första Xbox-systemet?", opts: ["1999", "2001", "2003", "2005"], correct: 1 },
+  music:   { q: "Hur många Hz är standardstämningsnoten A4 (konsertton)?", opts: ["420 Hz", "432 Hz", "440 Hz", "460 Hz"], correct: 2 },
+  travel:  { q: "Vilket land har flest UNESCO-världsarv?", opts: ["Kina", "Frankrike", "Italien", "Spanien"], correct: 2 },
+  health:  { q: "Hur många muskler finns det ungefär i den mänskliga kroppen?", opts: ["200", "400", "600", "800"], correct: 2 },
+  food:    { q: "Vilket land uppfann ursprungligen sushikonceptet?", opts: ["Japan", "Kina", "Korea", "Thailand"], correct: 0 },
+  tech:    { q: "Vilket år grundades Apple?", opts: ["1974", "1976", "1980", "1984"], correct: 1 },
+  film:    { q: "Vilken film vann Oscar för bästa film år 2020?", opts: ["1917", "Joker", "Parasite", "Once Upon a Time"], correct: 2 },
+  fashion: { q: "Vilket modevarumärke har en krokodil som logotyp?", opts: ["Lacoste", "Ralph Lauren", "Burberry", "Hugo Boss"], correct: 0 },
+  sustainability: { q: "Vilket år antog FN Parisavtalet om klimat?", opts: ["2012", "2013", "2015", "2018"], correct: 2 },
+};
+
+// ── Shared components ─────────────────────────────────────
+function Divider() { return <div style={{ height: 1, background: C.border }} />; }
+
+function Tag({ children, color = C.dim }) {
+  return (
+    <span style={{ fontFamily: FONT, fontSize: 9, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color, padding: "3px 8px", border: `1px solid ${color}44`, borderRadius: 4 }}>
+      {children}
+    </span>
+  );
+}
+
+function PointsChip({ pts }) {
+  return (
+    <span style={{ display: "inline-flex", alignItems: "baseline", gap: 3, background: C.accentDim, border: `1px solid ${C.accent}33`, borderRadius: 6, padding: "3px 8px" }}>
+      <span style={{ ...mono(12), color: C.accent }}>{typeof pts === "number" ? `+${pts}` : pts}</span>
+      <span style={{ fontFamily: FONT, fontSize: 8, color: C.accent, fontWeight: 500, letterSpacing: "0.08em" }}>PTS</span>
+    </span>
+  );
+}
+
+function BottomNav({ active, onNav }) {
+  const items = [
+    { id: "home",    label: "Hem",    icon: HomeIcon },
+    { id: "survey",  label: "Svara",  icon: SurveyIcon },
+    { id: "lottery", label: "Pulses",   icon: LottIcon },
+    { id: "rewards", label: "Priser", icon: GiftIcon },
+    { id: "profile", label: "Profil", icon: UserIcon },
+  ];
+  return (
+    <div style={{ position: "sticky", bottom: 0, background: C.surface, borderTop: `1px solid ${C.border}`, display: "flex", padding: "10px 0 20px" }}>
+      {items.map(({ id, label, icon: Icon }) => {
+        const a = active === id;
+        return (
+          <div key={id} onClick={() => onNav(id)} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 5, cursor: "pointer" }}>
+            <Icon color={a ? C.accent : C.muted} />
+            <span style={{ fontFamily: FONT, fontSize: 9, fontWeight: 600, letterSpacing: "0.06em", color: a ? C.accent : C.muted }}>{label.toUpperCase()}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+const HomeIcon   = ({ color }) => <svg width="18" height="18" fill="none" viewBox="0 0 24 24"><path d="M3 12L12 3l9 9" stroke={color} strokeWidth="1.8" strokeLinecap="round"/><path d="M5 10v9a1 1 0 001 1h4v-5h4v5h4a1 1 0 001-1v-9" stroke={color} strokeWidth="1.8" strokeLinecap="round"/></svg>;
+const SurveyIcon = ({ color }) => <svg width="18" height="18" fill="none" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2" stroke={color} strokeWidth="1.8"/><path d="M8 8h8M8 12h8M8 16h5" stroke={color} strokeWidth="1.8" strokeLinecap="round"/></svg>;
+const LottIcon   = ({ color }) => <svg width="18" height="18" fill="none" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2" stroke={color} strokeWidth="1.8"/><path d="M3 10h18M8 6V4M16 6V4" stroke={color} strokeWidth="1.8" strokeLinecap="round"/></svg>;
+const GiftIcon   = ({ color }) => <svg width="18" height="18" fill="none" viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="11" rx="1" stroke={color} strokeWidth="1.8"/><path d="M3 10h18M12 10V21M12 10c0-2 1.5-5 4-4s1 4-4 4zm0 0c0-2-1.5-5-4-4s-1 4 4 4z" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+const UserIcon   = ({ color }) => <svg width="18" height="18" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" stroke={color} strokeWidth="1.8"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke={color} strokeWidth="1.8" strokeLinecap="round"/></svg>;
+const ChevronR   = ({ color = C.muted }) => <svg width="14" height="14" fill="none" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+const CheckIcon  = ({ color = C.accent }) => <svg width="14" height="14" fill="none" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+
+// ═══════════════════════════════════════════════════════════
+// ONBOARDING — with interest selection
+// ═══════════════════════════════════════════════════════════
+function OnboardingScreen({ onDone, setUserInterests }) {
+  const [step, setStep] = useState(0);
+  const [selected, setSelected] = useState([]);
+
+  const toggleInterest = (id) => {
+    setSelected(s => s.includes(id) ? s.filter(x => x !== id) : s.length < 4 ? [...s, id] : s);
+  };
+
+  const steps = [
+    {
+      headline: "Svara.\nTjäna.\nLös in.",
+      sub: "PulsePlay belönar dig med riktiga poäng varje gång du svarar på en undersökning.",
+      canNext: true,
+      content: (
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
+          <div style={{ ...mono(52), color: C.accent, lineHeight: 1 }}>1 250</div>
+          <div style={{ fontSize: 12, color: C.dim }}>pts tillgängliga</div>
+          <div style={{ width: 140, height: 2, background: C.border, borderRadius: 2, position: "relative", overflow: "hidden" }}>
+            <div style={{ position: "absolute", left: 0, top: 0, height: "100%", width: "62%", background: C.accent, borderRadius: 2 }} />
+          </div>
+        </div>
+      ),
+    },
+    {
+      headline: "Välj dina\nintressen.",
+      sub: "Vi anpassar undersökningar, priser och Pulse-dragningar efter vad du faktiskt bryr dig om. Välj upp till 4.",
+      canNext: selected.length > 0,
+      content: (
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, width: "100%" }}>
+          {INTERESTS.map(({ id, label, emoji, color }) => {
+            const active = selected.includes(id);
+            return (
+              <div key={id} onClick={() => toggleInterest(id)} style={{
+                background: active ? `${color}22` : C.elevated,
+                border: `1px solid ${active ? color + "88" : C.border}`,
+                borderRadius: 12, padding: "10px 6px",
+                textAlign: "center", cursor: "pointer", transition: "all 0.15s",
+              }}>
+                <div style={{ fontSize: 20, marginBottom: 4 }}>{emoji}</div>
+                <div style={{ fontSize: 9, fontWeight: 700, color: active ? color : C.dim, lineHeight: 1.2 }}>{label}</div>
+                {active && <div style={{ marginTop: 4, display: "flex", justifyContent: "center" }}><CheckIcon color={color} /></div>}
+              </div>
+            );
+          })}
+        </div>
+      ),
+    },
+    {
+      headline: "Kunskapsprov\nger dig tillträde.",
+      sub: "Enligt svensk lag måste Pulse-dragningar baseras på kunskap, inte ren tur. En kort fråga krävs för att delta — vi förklarar alltid varför.",
+      canNext: true,
+      content: (
+        <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, padding: 16, width: "100%" }}>
+          <div style={{ fontSize: 9, color: C.accent, letterSpacing: "0.14em", textTransform: "uppercase", marginBottom: 8, fontWeight: 700 }}>⚖️ Juridisk grund</div>
+          {[
+            "En kunskapsfråga krävs för varje dragning",
+            "Frågan anpassas till dina intressen",
+            "Alla med rätt svar deltar — ingen ren slumplottning",
+            "Alltid transparent och GDPR-kompatibelt",
+          ].map((item, i) => (
+            <div key={i} style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "7px 0", borderTop: i > 0 ? `1px solid ${C.border}` : "none" }}>
+              <CheckIcon color={C.accent} />
+              <span style={{ fontSize: 11, color: C.dim, lineHeight: 1.5 }}>{item}</span>
+            </div>
+          ))}
+        </div>
+      ),
+    },
+  ];
+
+  const s = steps[step];
+  const isLast = step === steps.length - 1;
+
+  return (
+    <div style={{ height: "100%", background: C.bg, display: "flex", flexDirection: "column", padding: "48px 24px 32px" }}>
+      <div style={{ display: "flex", gap: 5, marginBottom: 36 }}>
+        {steps.map((_, i) => (
+          <div key={i} style={{ height: 2, flex: i === step ? 3 : 1, background: i <= step ? C.accent : C.border, borderRadius: 2, transition: "all 0.4s" }} />
+        ))}
+      </div>
+
+      <div style={{ display: "flex", justifyContent: "center", marginBottom: 28, minHeight: 140 }}>
+        {s.content}
+      </div>
+
+      <div style={{ flex: 1 }}>
+        <h1 style={{ ...mono(26, 800), color: C.white, margin: "0 0 12px", whiteSpace: "pre-line", lineHeight: 1.15 }}>{s.headline}</h1>
+        <p style={{ margin: 0, fontSize: 13, color: C.dim, lineHeight: 1.7 }}>{s.sub}</p>
+      </div>
+
+      <div onClick={() => {
+        if (!s.canNext) return;
+        if (isLast) { setUserInterests(selected); onDone(); }
+        else setStep(s => s + 1);
+      }} style={{
+        background: s.canNext ? C.accent : C.elevated,
+        border: `1px solid ${s.canNext ? "transparent" : C.border}`,
+        borderRadius: 12, padding: 15, textAlign: "center",
+        fontSize: 14, fontWeight: 700, color: s.canNext ? "#0C0C0F" : C.muted,
+        cursor: s.canNext ? "pointer" : "default", marginTop: 24, transition: "all 0.2s",
+      }}>
+        {isLast ? "Kom igång" : step === 1 ? `Fortsätt med ${selected.length} intressen` : "Nästa"}
+      </div>
+
+      {!isLast && (
+        <div onClick={() => { if (isLast) { setUserInterests([]); onDone(); } else setStep(s => s + 1); }}
+          style={{ marginTop: 12, textAlign: "center", fontSize: 12, color: C.muted, cursor: "pointer" }}>Hoppa över</div>
+      )}
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════
+// HOME
+// ═══════════════════════════════════════════════════════════
+function HomeScreen({ onNav, userInterests }) {
+  const primaryInterest = INTERESTS.find(i => userInterests.includes(i.id)) || INTERESTS[5];
+  const interestLabels = userInterests.map(id => INTERESTS.find(i => i.id === id)?.label).filter(Boolean);
+
+  const surveys = [
+    { title: "Dina streamingvanor 2026", pts: 150, mins: 3, interest: "music", tag: "Musik" },
+    { title: "Spelplattformar & preferenser", pts: 200, mins: 4, interest: "gaming", tag: "Gaming" },
+    { title: "Hållbar konsumtion & val", pts: 100, mins: 3, interest: "sustainability", tag: "Hållbarhet" },
+  ].filter(s => userInterests.length === 0 || userInterests.includes(s.interest));
+
+  const displaySurveys = surveys.length > 0 ? surveys : [
+    { title: "Allmän konsumentvaneenkät", pts: 100, mins: 3, interest: null, tag: "Allmänt" },
+  ];
+
+  return (
+    <div style={{ height: "100%", overflowY: "auto", background: C.bg, fontFamily: FONT }}>
+      <div style={{ padding: "42px 20px 20px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+          <div>
+            <p style={{ margin: "0 0 4px", fontSize: 10, color: C.dim, letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 500 }}>Välkommen tillbaka</p>
+            <h1 style={{ margin: 0, ...mono(22), color: C.white }}>Evelina Persson</h1>
+          </div>
+          <div onClick={() => onNav("profile")} style={{ width: 38, height: 38, borderRadius: "50%", background: C.elevated, border: `1px solid ${C.border}`, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+            <span style={{ ...mono(12), color: C.dim }}>EP</span>
+          </div>
+        </div>
+
+        {/* Interest tags */}
+        {interestLabels.length > 0 && (
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10 }}>
+            {interestLabels.map(l => {
+              const meta = INTERESTS.find(i => i.label === l);
+              return <Tag key={l} color={meta?.color || C.dim}>{meta?.emoji} {l}</Tag>;
+            })}
+          </div>
+        )}
+
+        {/* Partner affiliation badge */}
+        <div style={{ marginTop: 10, display: "inline-flex", alignItems: "center", gap: 8, background: `${PARTNERS[0].color}15`, border: `1px solid ${PARTNERS[0].color}33`, borderRadius: 8, padding: "6px 12px" }}>
+          <span style={{ fontSize: 14 }}>{PARTNERS[0].emoji}</span>
+          <span style={{ fontSize: 10, color: PARTNERS[0].color, fontWeight: 600 }}>Stödjer {PARTNERS[0].name}</span>
+        </div>
+      </div>
+
+      {/* Points */}
+      <div style={{ margin: "0 16px 8px", background: C.surface, border: `1px solid ${C.border}`, borderRadius: 16, padding: "22px 20px" }}>
+        <p style={{ margin: "0 0 4px", fontSize: 10, color: C.dim, letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 500 }}>Ditt poängsaldo</p>
+        <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
+          <div>
+            <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
+              <span style={{ ...mono(44), color: C.white, lineHeight: 1 }}>1 250</span>
+              <span style={{ fontSize: 14, color: C.dim, fontWeight: 500 }}>pts</span>
+            </div>
+            <div style={{ marginTop: 8, display: "flex", gap: 6, alignItems: "center" }}>
+              <div style={{ width: 6, height: 6, borderRadius: "50%", background: C.accent }} />
+              <span style={{ fontSize: 11, color: C.accent, fontWeight: 600 }}>+150 pts senaste 7 dagarna</span>
+            </div>
+          </div>
+          <div style={{ textAlign: "center" }}>
+            <svg width="58" height="58" style={{ transform: "rotate(-90deg)" }}>
+              <circle cx="29" cy="29" r="23" fill="none" stroke={C.border} strokeWidth="3.5" />
+              <circle cx="29" cy="29" r="23" fill="none" stroke={C.accent} strokeWidth="3.5"
+                strokeDasharray={`${0.62 * 2 * Math.PI * 23} ${2 * Math.PI * 23}`} strokeLinecap="round" />
+            </svg>
+            <div style={{ marginTop: -44, height: 44, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
+              <span style={{ ...mono(13), color: C.white }}>Gold</span>
+              <span style={{ fontSize: 9, color: C.dim }}>62%</span>
+            </div>
+          </div>
+        </div>
+        <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
+          <div onClick={() => onNav("rewards")} style={{ flex: 1, background: C.accent, borderRadius: 10, padding: "11px", textAlign: "center", fontSize: 12, fontWeight: 700, color: "#0C0C0F", cursor: "pointer" }}>Lös in</div>
+          <div onClick={() => onNav("lottery")} style={{ flex: 1, background: C.elevated, border: `1px solid ${C.border}`, borderRadius: 10, padding: "11px", textAlign: "center", fontSize: 12, fontWeight: 600, color: C.dim, cursor: "pointer" }}>Mina Pulses</div>
+        </div>
+      </div>
+
+      {/* Lottery nudge */}
+      <div style={{ margin: "0 16px 8px", background: C.goldDim, border: `1px solid ${C.gold}33`, borderRadius: 14, padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div>
+          <p style={{ margin: "0 0 2px", fontSize: 11, fontWeight: 700, color: C.gold }}>Dragning om 18 timmar</p>
+          <p style={{ margin: 0, fontSize: 10, color: C.dim }}>Kunskapsfrågan öppnar kl 08:00 imorgon</p>
+        </div>
+        <div onClick={() => onNav("lottery")} style={{ fontSize: 11, color: C.gold, fontWeight: 600, cursor: "pointer" }}>Visa →</div>
+      </div>
+
+      {/* Surveys */}
+      <div style={{ padding: "14px 20px 6px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <p style={{ margin: 0, fontSize: 10, color: C.dim, letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 500 }}>
+          {userInterests.length > 0 ? "Anpassade undersökningar" : "Öppna undersökningar"}
+        </p>
+        <span style={{ fontSize: 10, color: C.accent, fontWeight: 600 }}>Visa alla</span>
+      </div>
+
+      {displaySurveys.map((s, i) => {
+        const meta = INTERESTS.find(x => x.id === s.interest);
+        return (
+          <div key={i}>
+            <div onClick={() => onNav("survey")} style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 20px", cursor: "pointer" }}>
+              {meta && (
+                <div style={{ width: 38, height: 38, borderRadius: 10, background: `${meta.color}22`, border: `1px solid ${meta.color}44`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, flexShrink: 0 }}>
+                  {meta.emoji}
+                </div>
+              )}
+              <div style={{ flex: 1 }}>
+                <p style={{ margin: "0 0 5px", fontSize: 13, fontWeight: 600, color: C.white, lineHeight: 1.3 }}>{s.title}</p>
+                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                  {meta ? <Tag color={meta.color}>{s.tag}</Tag> : <Tag>{s.tag}</Tag>}
+                  <span style={{ fontSize: 10, color: C.dim }}>{s.mins} min</span>
+                </div>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
+                <PointsChip pts={s.pts} />
+                <ChevronR />
+              </div>
+            </div>
+            {i < displaySurveys.length - 1 && <Divider />}
+          </div>
+        );
+      })}
+
+      <div style={{ height: 16 }} />
+      <BottomNav active="home" onNav={onNav} />
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════
+// LOTTERY — with knowledge question gate
+// ═══════════════════════════════════════════════════════════
+function LotteryScreen({ onNav, userInterests }) {
+  const [phase, setPhase] = useState("tickets"); // tickets | knowledge | result
+  const [knowledgeAnswer, setKnowledgeAnswer] = useState(null);
+  const [submitted, setSubmitted] = useState(false);
+
+  const primaryId = userInterests[0] || "tech";
+  const primaryMeta = INTERESTS.find(i => i.id === primaryId) || INTERESTS[5];
+  const kq = KNOWLEDGE_QS[primaryId] || KNOWLEDGE_QS.tech;
+  const correct = knowledgeAnswer === kq.correct;
+
+  // Prize pool based on interests
+  const lotteryPrizes = userInterests
+    .flatMap(id => (PRIZE_CATALOGUE[id] || []).filter(p => p.pulse).slice(0, 2))
+    .slice(0, 5);
+
+  const displayPrizes = lotteryPrizes.length > 0
+    ? lotteryPrizes
+    : PRIZE_CATALOGUE.tech.filter(p => p.pulse);
+
+  if (phase === "knowledge") return (
+    <div style={{ height: "100%", background: C.bg, display: "flex", flexDirection: "column", padding: "48px 24px 32px' " }}>
+      <div onClick={() => setPhase("tickets")} style={{ fontSize: 13, color: C.dim, cursor: "pointer", marginBottom: 28 }}>← Tillbaka</div>
+
+      {/* Legal notice */}
+      <div style={{ background: C.elevated, border: `1px solid ${C.accent}33`, borderRadius: 14, padding: "14px 16px", marginBottom: 24 }}>
+        <div style={{ fontSize: 9, color: C.accent, letterSpacing: "0.14em", textTransform: "uppercase", marginBottom: 6, fontWeight: 700 }}>⚖️ Varför en kunskapsfråga?</div>
+        <p style={{ margin: 0, fontSize: 11, color: C.dim, lineHeight: 1.7 }}>
+          Enligt <span style={{ color: C.white }}>Lotterilagen (SFS 1994:1000)</span> klassas rena slumpmässiga Pulse-dragningar som lotteri och kräver tillstånd. Genom att basera deltagandet på kunskap istället för ren tur är tävlingen tillåten utan tillstånd. Alla med rätt svar deltar i dragningen på lika villkor.
+        </p>
+      </div>
+
+      <div style={{ marginBottom: 8 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
+          <div style={{ width: 28, height: 28, borderRadius: 8, background: `${primaryMeta.color}22`, border: `1px solid ${primaryMeta.color}44`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }}>{primaryMeta.emoji}</div>
+          <Tag color={primaryMeta.color}>{primaryMeta.label}</Tag>
+        </div>
+        <h2 style={{ ...mono(18, 600), color: C.white, margin: "0 0 20px", lineHeight: 1.4 }}>{kq.q}</h2>
+
+        {kq.opts.map((o, i) => {
+          const isSelected = knowledgeAnswer === i;
+          const showResult = submitted;
+          const isCorrect = i === kq.correct;
+          let borderColor = isSelected ? C.accent : C.border;
+          let bg = isSelected ? C.accentDim : C.surface;
+          if (showResult && isCorrect) { borderColor = "#22C55E"; bg = "#22C55E18"; }
+          if (showResult && isSelected && !isCorrect) { borderColor = C.red; bg = `${C.red}18`; }
+
+          return (
+            <div key={i} onClick={() => !submitted && setKnowledgeAnswer(i)} style={{
+              display: "flex", alignItems: "center", gap: 14,
+              border: `1px solid ${borderColor}`, borderRadius: 12,
+              padding: "14px 16px", marginBottom: 8, cursor: submitted ? "default" : "pointer",
+              background: bg, transition: "all 0.2s",
+            }}>
+              <div style={{ width: 18, height: 18, borderRadius: "50%", flexShrink: 0, border: `1.5px solid ${isSelected ? C.accent : C.muted}`, background: isSelected ? C.accent : "transparent", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                {isSelected && <div style={{ width: 7, height: 7, borderRadius: "50%", background: "#0C0C0F" }} />}
+              </div>
+              <span style={{ fontSize: 13, color: isSelected ? C.white : C.dim, fontWeight: isSelected ? 600 : 400, flex: 1 }}>{o}</span>
+              {showResult && isCorrect && <CheckIcon color="#22C55E" />}
+              {showResult && isSelected && !isCorrect && <span style={{ fontSize: 12, color: C.red }}>✕</span>}
+            </div>
+          );
+        })}
+      </div>
+
+      <div onClick={() => {
+        if (knowledgeAnswer === null) return;
+        if (!submitted) { setSubmitted(true); setTimeout(() => setPhase("result"), 1200); }
+      }} style={{
+        background: knowledgeAnswer !== null ? C.accent : C.elevated,
+        border: `1px solid ${knowledgeAnswer !== null ? "transparent" : C.border}`,
+        borderRadius: 12, padding: 14, textAlign: "center",
+        fontSize: 13, fontWeight: 700,
+        color: knowledgeAnswer !== null ? "#0C0C0F" : C.muted,
+        cursor: knowledgeAnswer !== null ? "pointer" : "default",
+        transition: "all 0.2s", marginTop: "auto",
+      }}>
+        {submitted ? "Kontrollerar svar..." : "Skicka svar"}
+      </div>
+    </div>
+  );
+
+  if (phase === "result") return (
+    <div style={{ height: "100%", background: C.bg, display: "flex", flexDirection: "column", justifyContent: "center", padding: 24 }}>
+      <div style={{ textAlign: "center", marginBottom: 32 }}>
+        <div style={{ fontSize: 56, marginBottom: 16 }}>{correct ? "✓" : "✕"}</div>
+        <h2 style={{ ...mono(26), color: correct ? C.accent : C.red, margin: "0 0 10px" }}>
+          {correct ? "Rätt svar!" : "Fel svar"}
+        </h2>
+        <p style={{ margin: 0, fontSize: 13, color: C.dim, lineHeight: 1.7 }}>
+          {correct
+            ? "Du deltar nu i veckans dragning. Resultatet meddelas måndag 16 mars."
+            : "Tyvärr — rätt svar var: " + kq.opts[kq.correct] + ". Du kan försöka igen nästa vecka."}
+        </p>
+      </div>
+
+      {correct && (
+        <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, padding: 16, marginBottom: 20 }}>
+          <p style={{ margin: "0 0 12px", fontSize: 10, color: C.dim, letterSpacing: "0.1em", textTransform: "uppercase" }}>Du tävlar om</p>
+          {displayPrizes.slice(0, 3).map((p, i) => (
+            <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 0", borderTop: i > 0 ? `1px solid ${C.border}` : "none" }}>
+              <span style={{ fontSize: 12, color: C.white }}>{p.name}</span>
+              <Tag color={primaryMeta.color}>{primaryMeta.label}</Tag>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div onClick={() => { setPhase("tickets"); setKnowledgeAnswer(null); setSubmitted(false); }}
+        style={{ background: C.accent, borderRadius: 12, padding: 14, textAlign: "center", fontSize: 13, fontWeight: 700, color: "#0C0C0F", cursor: "pointer" }}>
+        Tillbaka till Pulses
+      </div>
+    </div>
+  );
+
+  // Default: tickets view
+  return (
+    <div style={{ height: "100%", overflowY: "auto", background: C.bg, fontFamily: FONT }}>
+      <div style={{ padding: "42px 20px 20px" }}>
+        <p style={{ margin: "0 0 4px", fontSize: 10, color: C.dim, letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 500 }}>Pulse-dragning</p>
+        <h1 style={{ margin: "0 0 18px", ...mono(24), color: C.white }}>Mina Pulses</h1>
+
+        {/* Countdown */}
+        <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, padding: "16px 18px", marginBottom: 8 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div>
+              <p style={{ margin: "0 0 3px", fontSize: 10, color: C.dim, letterSpacing: "0.1em", textTransform: "uppercase" }}>Nästa dragning</p>
+              <p style={{ margin: 0, ...mono(16), color: C.white }}>Måndag 16 mars</p>
+            </div>
+            <div style={{ display: "flex", gap: 6 }}>
+              {[["04", "D"], ["18", "H"], ["32", "M"]].map(([v, l]) => (
+                <div key={l} style={{ background: C.elevated, border: `1px solid ${C.border}`, borderRadius: 8, padding: "6px 10px", textAlign: "center", minWidth: 38 }}>
+                  <div style={{ ...mono(16), color: C.gold }}>{v}</div>
+                  <div style={{ fontSize: 8, color: C.dim }}>{l}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Knowledge CTA */}
+        <div style={{ background: C.elevated, border: `1px solid ${C.accent}44`, borderRadius: 14, padding: "14px 16px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+            <div style={{ flex: 1, paddingRight: 12 }}>
+              <p style={{ margin: "0 0 4px", fontSize: 12, fontWeight: 700, color: C.white }}>Svara på kunskapsfrågan</p>
+              <p style={{ margin: 0, fontSize: 11, color: C.dim, lineHeight: 1.6 }}>
+                Krävs för att delta. Frågan är anpassad efter <span style={{ color: primaryMeta.color }}>{primaryMeta.emoji} {primaryMeta.label}</span>.
+              </p>
+            </div>
+            <div onClick={() => setPhase("knowledge")} style={{ background: C.accent, borderRadius: 10, padding: "8px 14px", fontSize: 11, fontWeight: 700, color: "#0C0C0F", cursor: "pointer", whiteSpace: "nowrap" }}>
+              Svara nu →
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <Divider />
+
+      {/* Personalized prize pool */}
+      <div style={{ padding: "16px 20px 8px" }}>
+        <p style={{ margin: "0 0 4px", fontSize: 10, color: C.dim, letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 500 }}>
+          Din Pulse-pott — baserat på dina intressen
+        </p>
+        <p style={{ margin: "0 0 14px", fontSize: 11, color: C.dim }}>
+          Priser väljs utifrån {interestLabels(userInterests).join(", ")}.
+        </p>
+        {displayPrizes.map((p, i) => {
+          const interestId = userInterests.find(id => (PRIZE_CATALOGUE[id] || []).some(x => x.name === p.name));
+          const meta = INTERESTS.find(x => x.id === interestId) || primaryMeta;
+          return (
+            <div key={i}>
+              <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "13px 0" }}>
+                <div style={{ width: 34, height: 34, borderRadius: 9, background: `${meta.color}22`, border: `1px solid ${meta.color}33`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, flexShrink: 0 }}>
+                  {meta.emoji}
+                </div>
+                <div style={{ flex: 1 }}>
+                  <p style={{ margin: "0 0 4px", fontSize: 13, fontWeight: 600, color: C.white }}>{p.name}</p>
+                  <Tag color={meta.color}>{meta.label}</Tag>
+                </div>
+              </div>
+              {i < displayPrizes.length - 1 && <Divider />}
+            </div>
+          );
+        })}
+      </div>
+
+      <div style={{ padding: "4px 20px 8px" }}>
+        <div onClick={() => onNav("survey")} style={{ border: `1px solid ${C.border}`, borderRadius: 12, padding: 14, textAlign: "center", fontSize: 12, color: C.dim, cursor: "pointer", fontWeight: 600 }}>
+          Tjäna fler Pulses — svara på en undersökning →
+        </div>
+      </div>
+
+      <div style={{ height: 8 }} />
+      <BottomNav active="lottery" onNav={onNav} />
+    </div>
+  );
+}
+
+function interestLabels(ids) {
+  return ids.map(id => INTERESTS.find(i => i.id === id)?.label).filter(Boolean);
+}
+
+// ═══════════════════════════════════════════════════════════
+// REWARDS — personalised
+// ═══════════════════════════════════════════════════════════
+function RewardsScreen({ onNav, userInterests }) {
+  const [activeTab, setActiveTab] = useState(userInterests[0] || "tech");
+  const [redeemed, setRedeemed] = useState(null);
+  const userPts = 1250;
+
+  const tabs = userInterests.length > 0
+    ? userInterests.map(id => INTERESTS.find(i => i.id === id)).filter(Boolean)
+    : [INTERESTS[5]];
+
+  const prizes = PRIZE_CATALOGUE[activeTab] || [];
+  const meta = INTERESTS.find(i => i.id === activeTab) || INTERESTS[5];
+
+  return (
+    <div style={{ height: "100%", overflowY: "auto", background: C.bg, fontFamily: FONT }}>
+      <div style={{ padding: "42px 20px 16px" }}>
+        <p style={{ margin: "0 0 4px", fontSize: 10, color: C.dim, letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 500 }}>Belöningar</p>
+        <h1 style={{ margin: "0 0 14px", ...mono(24), color: C.white }}>Lös in poäng</h1>
+
+        <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, padding: "14px 18px", marginBottom: 4 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div>
+              <p style={{ margin: "0 0 3px", fontSize: 10, color: C.dim, letterSpacing: "0.1em", textTransform: "uppercase" }}>Tillgängligt saldo</p>
+              <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
+                <span style={{ ...mono(28), color: C.accent }}>{userPts.toLocaleString("sv-SE")}</span>
+                <span style={{ fontSize: 12, color: C.dim }}>pts</span>
+              </div>
+            </div>
+            <div onClick={() => onNav("survey")} style={{ padding: "9px 14px", border: `1px solid ${C.border}`, borderRadius: 10, fontSize: 11, color: C.dim, cursor: "pointer", fontWeight: 600 }}>+ Tjäna mer</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Interest tabs */}
+      <div style={{ overflowX: "auto", display: "flex", gap: 8, padding: "0 20px 14px" }}>
+        {tabs.map(t => {
+          const isActive = activeTab === t.id;
+          return (
+            <div key={t.id} onClick={() => setActiveTab(t.id)} style={{
+              display: "flex", alignItems: "center", gap: 6,
+              padding: "7px 14px", borderRadius: 8,
+              background: isActive ? `${t.color}22` : C.elevated,
+              border: `1px solid ${isActive ? t.color + "66" : C.border}`,
+              cursor: "pointer", whiteSpace: "nowrap", transition: "all 0.2s",
+            }}>
+              <span style={{ fontSize: 14 }}>{t.emoji}</span>
+              <span style={{ fontSize: 11, fontWeight: 700, color: isActive ? t.color : C.dim }}>{t.label}</span>
+            </div>
+          );
+        })}
+      </div>
+
+      {redeemed && (
+        <div style={{ margin: "0 20px 8px", padding: "12px 16px", background: C.accentDim, border: `1px solid ${C.accent}44`, borderRadius: 10 }}>
+          <p style={{ margin: 0, fontSize: 12, color: C.accent, fontWeight: 600 }}>✓ Inlöst: {redeemed} — kod skickas inom 24h</p>
+        </div>
+      )}
+
+      <Divider />
+
+      {prizes.map((p, i) => {
+        const canAfford = userPts >= p.pts;
+        return (
+          <div key={i}>
+            <div style={{ display: "flex", alignItems: "center", padding: "15px 20px", gap: 14 }}>
+              <div style={{ width: 36, height: 36, borderRadius: 9, background: `${meta.color}22`, border: `1px solid ${meta.color}33`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, flexShrink: 0 }}>
+                {meta.emoji}
+              </div>
+              <div style={{ flex: 1 }}>
+                <p style={{ margin: "0 0 5px", fontSize: 13, fontWeight: 600, color: canAfford ? C.white : C.muted }}>{p.name}</p>
+                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                  {p.pulse && <Tag color={C.gold}>Även i dragningen</Tag>}
+                </div>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 7 }}>
+                <span style={{ ...mono(13), color: canAfford ? C.accent : C.muted }}>{p.pts.toLocaleString("sv-SE")} pts</span>
+                {canAfford ? (
+                  <div onClick={() => setRedeemed(p.name)} style={{ padding: "6px 12px", background: C.accent, borderRadius: 7, fontSize: 11, fontWeight: 700, color: "#0C0C0F", cursor: "pointer" }}>Lös in</div>
+                ) : (
+                  <span style={{ fontSize: 10, color: C.muted }}>–{(p.pts - userPts).toLocaleString("sv-SE")} pts</span>
+                )}
+              </div>
+            </div>
+            {i < prizes.length - 1 && <Divider />}
+          </div>
+        );
+      })}
+
+      <div style={{ height: 16 }} />
+      <BottomNav active="rewards" onNav={onNav} />
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════
+// SURVEY (simplified)
+// ═══════════════════════════════════════════════════════════
+function SurveyScreen({ onNav }) {
+  const [step, setStep] = useState(0);
+  const [selected, setSelected] = useState(null);
+  const [done, setDone] = useState(false);
+  const questions = [
+    { q: "Vilken streamingtjänst används mest i din vardag?", opts: ["Spotify", "Apple Music", "YouTube Music", "Tidal"] },
+    { q: "Vad är viktigast när du väljer tjänst?", opts: ["Katalogstorlek", "Ljudkvalitet", "Pris", "Exklusivt innehåll"] },
+    { q: "Hur mycket betalar du per månad för streaming?", opts: ["Under 50 kr", "50–100 kr", "100–200 kr", "Delar konto"] },
+  ];
+  const advance = () => { if (selected === null) return; if (step < questions.length - 1) { setStep(s => s + 1); setSelected(null); } else setDone(true); };
+  if (done) return (
+    <div style={{ height: "100%", background: C.bg, display: "flex", flexDirection: "column", justifyContent: "center", padding: 24 }}>
+      <h2 style={{ ...mono(28), color: C.white, margin: "0 0 8px" }}>Klar!</h2>
+      <p style={{ margin: "0 0 24px", fontSize: 13, color: C.dim }}>+150 pts och en ny Pulse har lagts till.</p>
+      <div style={{ background: C.accent, borderRadius: 12, padding: 14, textAlign: "center", fontSize: 13, fontWeight: 700, color: "#0C0C0F", cursor: "pointer" }} onClick={() => onNav("home")}>Tillbaka</div>
+      <div style={{ marginTop: 10, textAlign: "center", fontSize: 12, color: C.dim, cursor: "pointer" }} onClick={() => onNav("lottery")}>Svara på kunskapsfrågan →</div>
+    </div>
+  );
+  const q = questions[step];
+  return (
+    <div style={{ height: "100%", display: "flex", flexDirection: "column", background: C.bg }}>
+      <div style={{ padding: "42px 20px 18px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
+          <div onClick={() => onNav("home")} style={{ fontSize: 13, color: C.dim, cursor: "pointer" }}>← Avbryt</div>
+          <PointsChip pts={150} />
+        </div>
+        <div style={{ height: 2, background: C.border, borderRadius: 2 }}>
+          <div style={{ width: `${(step / questions.length) * 100}%`, height: "100%", background: C.accent, borderRadius: 2, transition: "width 0.4s" }} />
+        </div>
+        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 8 }}>
+          <span style={{ fontSize: 10, color: C.dim }}>Fråga {step + 1} / {questions.length}</span>
+          <span style={{ fontSize: 10, color: C.dim }}>≈ {3 - step} min kvar</span>
+        </div>
+      </div>
+      <div style={{ flex: 1, padding: "8px 20px 0", overflowY: "auto" }}>
+        <h2 style={{ ...mono(18, 600), color: C.white, margin: "0 0 20px", lineHeight: 1.4 }}>{q.q}</h2>
+        {q.opts.map((o, i) => (
+          <div key={i} onClick={() => setSelected(i)} style={{ display: "flex", alignItems: "center", gap: 14, border: `1px solid ${selected === i ? C.accent : C.border}`, borderRadius: 12, padding: "14px 16px", marginBottom: 8, cursor: "pointer", background: selected === i ? C.accentDim : C.surface, transition: "all 0.15s" }}>
+            <div style={{ width: 18, height: 18, borderRadius: "50%", flexShrink: 0, border: `1.5px solid ${selected === i ? C.accent : C.muted}`, background: selected === i ? C.accent : "transparent", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              {selected === i && <div style={{ width: 7, height: 7, borderRadius: "50%", background: "#0C0C0F" }} />}
+            </div>
+            <span style={{ fontSize: 13, color: selected === i ? C.white : C.dim, fontWeight: selected === i ? 600 : 400 }}>{o}</span>
+          </div>
+        ))}
+      </div>
+      <div style={{ padding: "16px 20px 28px" }}>
+        <div onClick={advance} style={{ background: selected !== null ? C.accent : C.elevated, border: `1px solid ${selected !== null ? "transparent" : C.border}`, borderRadius: 12, padding: 14, textAlign: "center", fontSize: 13, fontWeight: 700, color: selected !== null ? "#0C0C0F" : C.muted, cursor: selected !== null ? "pointer" : "default", transition: "all 0.2s" }}>
+          {step < questions.length - 1 ? "Nästa" : "Slutför"}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════
+// PROFILE
+// ═══════════════════════════════════════════════════════════
+function ProfileScreen({ onNav, userInterests, setUserInterests }) {
+  const [editInterests, setEditInterests] = useState(false);
+  const [tempSelected, setTempSelected] = useState(userInterests);
+
+  const toggleInterest = (id) => {
+    setTempSelected(s => s.includes(id) ? s.filter(x => x !== id) : s.length < 4 ? [...s, id] : s);
+  };
+
+  if (editInterests) return (
+    <div style={{ height: "100%", background: C.bg, display: "flex", flexDirection: "column", padding: "48px 24px 32px" }}>
+      <div onClick={() => setEditInterests(false)} style={{ fontSize: 13, color: C.dim, cursor: "pointer", marginBottom: 24 }}>← Avbryt</div>
+      <h2 style={{ ...mono(20), color: C.white, margin: "0 0 6px" }}>Redigera intressen</h2>
+      <p style={{ margin: "0 0 20px", fontSize: 12, color: C.dim }}>Välj upp till 4. Påverkar undersökningar, priser och Pulse-dragningar.</p>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, flex: 1, alignContent: "start" }}>
+        {INTERESTS.map(({ id, label, emoji, color }) => {
+          const active = tempSelected.includes(id);
+          return (
+            <div key={id} onClick={() => toggleInterest(id)} style={{ background: active ? `${color}22` : C.elevated, border: `1px solid ${active ? color + "88" : C.border}`, borderRadius: 12, padding: "10px 6px", textAlign: "center", cursor: "pointer", transition: "all 0.15s" }}>
+              <div style={{ fontSize: 20, marginBottom: 4 }}>{emoji}</div>
+              <div style={{ fontSize: 9, fontWeight: 700, color: active ? color : C.dim, lineHeight: 1.2 }}>{label}</div>
+              {active && <div style={{ marginTop: 4, display: "flex", justifyContent: "center" }}><CheckIcon color={color} /></div>}
+            </div>
+          );
+        })}
+      </div>
+      <div onClick={() => { setUserInterests(tempSelected); setEditInterests(false); }}
+        style={{ background: C.accent, borderRadius: 12, padding: 14, textAlign: "center", fontSize: 13, fontWeight: 700, color: "#0C0C0F", cursor: "pointer", marginTop: 20 }}>
+        Spara
+      </div>
+    </div>
+  );
+
+  const [tab, setTab] = useState("historik");
+  const [inviteSent, setInviteSent] = useState([]);
+  const [showInviteInput, setShowInviteInput] = useState(false);
+
+  const leaderboard = [
+    { name: "Maja L.",    streak: 8, pts: 3400, you: false, friend: true  },
+    { name: "Erik S.",    streak: 6, pts: 2800, you: false, friend: true  },
+    { name: "Evelina P.", streak: 3, pts: 1250, you: true,  friend: false },
+    { name: "Sofia K.",   streak: 3, pts: 1100, you: false, friend: false },
+    { name: "Omar A.",    streak: 2, pts: 900,  you: false, friend: false },
+    { name: "Lin J.",     streak: 1, pts: 600,  you: false, friend: false },
+  ];
+
+  const friends = [
+    { name: "Maja Lindqvist", pts: 3400, streak: 8, status: "active",  initials: "ML", color: "#7C6EFF" },
+    { name: "Erik Svensson",  pts: 2800, streak: 6, status: "active",  initials: "ES", color: "#06D6A0" },
+    { name: "Sara Björk",     pts: 0,    streak: 0, status: "pending", initials: "SB", color: C.muted  },
+  ];
+
+  const history = [
+    { title: "Streamingvanor 2026", pts: 150, date: "Idag" },
+    { title: "Hållbar konsumtion",  pts: 100, date: "Igår" },
+    { title: "Spelplattformar",     pts: 100, date: "10 mar" },
+  ];
+
+  return (
+    <div style={{ height: "100%", overflowY: "auto", background: C.bg, fontFamily: FONT }}>
+
+      {/* Header */}
+      <div style={{ padding: "42px 20px 18px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+          <div>
+            <p style={{ margin: "0 0 4px", fontSize: 10, color: C.dim, letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 500 }}>Profil</p>
+            <h1 style={{ margin: 0, ...mono(22), color: C.white }}>Evelina Persson</h1>
+            <p style={{ margin: "3px 0 0", fontSize: 11, color: C.dim }}>evelina.persson@gmail.com</p>
+          </div>
+          <Tag color={C.gold}>Gold</Tag>
+        </div>
+      </div>
+
+      {/* Stats — now 4 cols */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 6, margin: "0 16px 8px" }}>
+        {[["1 250", "Poäng", C.accent], ["8", "Enkäter", C.white], ["4", "Pulses", C.gold], ["3v", "Streak", C.blue]].map(([v, l, col]) => (
+          <div key={l} style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 12, padding: "12px 6px", textAlign: "center" }}>
+            <div style={{ ...mono(16), color: col }}>{v}</div>
+            <div style={{ fontSize: 8, color: C.dim, marginTop: 3, letterSpacing: "0.06em", textTransform: "uppercase" }}>{l}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Interests */}
+      <div style={{ margin: "0 16px 8px", background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, padding: "14px 16px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+          <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: C.white }}>Dina intressen</p>
+          <span onClick={() => setEditInterests(true)} style={{ fontSize: 11, color: C.accent, fontWeight: 600, cursor: "pointer" }}>Redigera</span>
+        </div>
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          {userInterests.length > 0 ? userInterests.map(id => {
+            const meta = INTERESTS.find(i => i.id === id);
+            return meta ? (
+              <div key={id} style={{ display: "flex", alignItems: "center", gap: 5, padding: "5px 9px", background: `${meta.color}18`, border: `1px solid ${meta.color}44`, borderRadius: 8 }}>
+                <span style={{ fontSize: 12 }}>{meta.emoji}</span>
+                <span style={{ fontSize: 10, color: meta.color, fontWeight: 600 }}>{meta.label}</span>
+              </div>
+            ) : null;
+          }) : <p style={{ margin: 0, fontSize: 12, color: C.dim }}>Inga intressen valda.</p>}
+        </div>
+      </div>
+
+      {/* Tab bar */}
+      <div style={{ display: "flex", margin: "0 16px 0", background: C.elevated, borderRadius: 10, padding: 3 }}>
+        {[["historik", "Historik"], ["vänner", "Vänner"], ["leaderboard", "Leaderboard"]].map(([id, label]) => (
+          <div key={id} onClick={() => setTab(id)} style={{ flex: 1, textAlign: "center", padding: "8px 4px", borderRadius: 8, background: tab === id ? C.surface : "transparent", fontSize: 10, fontWeight: 700, color: tab === id ? C.white : C.dim, cursor: "pointer", transition: "all 0.2s" }}>
+            {label}
+          </div>
+        ))}
+      </div>
+
+      {/* ── TAB: HISTORIK ── */}
+      {tab === "historik" && (
+        <div style={{ marginTop: 4 }}>
+          <Divider />
+          {history.map((h, i) => (
+            <div key={i}>
+              <div style={{ display: "flex", alignItems: "center", padding: "13px 20px", gap: 14 }}>
+                <div style={{ flex: 1 }}>
+                  <p style={{ margin: "0 0 3px", fontSize: 13, fontWeight: 500, color: C.white }}>{h.title}</p>
+                  <p style={{ margin: 0, fontSize: 10, color: C.dim }}>{h.date}</p>
+                </div>
+                <span style={{ ...mono(14), color: C.accent }}>+{h.pts}</span>
+              </div>
+              {i < history.length - 1 && <Divider />}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* ── TAB: VÄNNER ── */}
+      {tab === "vänner" && (
+        <div style={{ marginTop: 4 }}>
+          <Divider />
+
+          {/* Invite CTA */}
+          <div style={{ margin: "14px 16px", background: C.elevated, border: `1px solid ${C.accent}33`, borderRadius: 14, padding: "14px 16px" }}>
+            <p style={{ margin: "0 0 4px", fontSize: 12, fontWeight: 700, color: C.white }}>Bjud in en vän</p>
+            <p style={{ margin: "0 0 12px", fontSize: 11, color: C.dim, lineHeight: 1.6 }}>
+              Du får <span style={{ color: C.accent, fontWeight: 700 }}>+200 pts</span> när din vän genomför sin första undersökning. Vännen får <span style={{ color: C.accent, fontWeight: 700 }}>+100 pts</span> som välkomstbonus.
+            </p>
+            <div style={{ display: "flex", gap: 8, marginBottom: showInviteInput ? 10 : 0 }}>
+              <div onClick={() => setShowInviteInput(s => !s)} style={{ flex: 1, background: C.accent, borderRadius: 9, padding: "9px", textAlign: "center", fontSize: 11, fontWeight: 700, color: "#0C0C0F", cursor: "pointer" }}>
+                ✉️ Via e-post
+              </div>
+              <div style={{ flex: 1, background: C.surface, border: `1px solid ${C.border}`, borderRadius: 9, padding: "9px", textAlign: "center", fontSize: 11, fontWeight: 700, color: C.dim, cursor: "pointer" }}>
+                🔗 Kopiera länk
+              </div>
+            </div>
+            {showInviteInput && (
+              <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+                <div style={{ flex: 1, background: C.surface, border: `1px solid ${C.border}`, borderRadius: 9, padding: "10px 12px", fontSize: 12, color: C.dim }}>
+                  vän@exempel.se
+                </div>
+                <div onClick={() => { setInviteSent(s => [...s, "email"]); setShowInviteInput(false); }}
+                  style={{ background: inviteSent.includes("email") ? C.elevated : C.accent, border: `1px solid ${inviteSent.includes("email") ? C.border : "transparent"}`, borderRadius: 9, padding: "10px 14px", fontSize: 11, fontWeight: 700, color: inviteSent.includes("email") ? C.accent : "#0C0C0F", cursor: "pointer", whiteSpace: "nowrap" }}>
+                  {inviteSent.includes("email") ? "✓ Skickat" : "Skicka"}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Referral stats */}
+          <div style={{ margin: "0 16px 14px", display: "flex", gap: 8 }}>
+            {[["2", "Inbjudna"], ["1", "Accepterat"], ["+200", "Bonus pts"]].map(([v, l]) => (
+              <div key={l} style={{ flex: 1, background: C.surface, border: `1px solid ${C.border}`, borderRadius: 12, padding: "10px 8px", textAlign: "center" }}>
+                <div style={{ ...mono(16), color: C.accent }}>{v}</div>
+                <div style={{ fontSize: 8, color: C.dim, marginTop: 3, lineHeight: 1.3 }}>{l}</div>
+              </div>
+            ))}
+          </div>
+
+          <Divider />
+          <div style={{ padding: "12px 20px 6px" }}>
+            <p style={{ margin: 0, fontSize: 10, color: C.dim, letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 500 }}>Dina vänner</p>
+          </div>
+
+          {friends.map((f, i) => (
+            <div key={i}>
+              <div style={{ display: "flex", alignItems: "center", padding: "13px 20px", gap: 12 }}>
+                <div style={{ width: 38, height: 38, borderRadius: "50%", background: `${f.color}22`, border: `1px solid ${f.color}44`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                  <span style={{ ...mono(11), color: f.color }}>{f.initials}</span>
+                </div>
+                <div style={{ flex: 1 }}>
+                  <p style={{ margin: "0 0 3px", fontSize: 13, fontWeight: 600, color: f.status === "pending" ? C.dim : C.white }}>{f.name}</p>
+                  {f.status === "pending"
+                    ? <span style={{ fontSize: 10, color: C.muted }}>Inbjudan väntande...</span>
+                    : <span style={{ fontSize: 10, color: C.dim }}>{f.streak}v streak · {f.pts.toLocaleString("sv-SE")} pts</span>
+                  }
+                </div>
+                {f.status === "active" && (
+                  <div style={{ textAlign: "right" }}>
+                    <div style={{ ...mono(13), color: f.pts > 1250 ? C.red : C.accent }}>
+                      {f.pts > 1250 ? `−${(f.pts - 1250).toLocaleString("sv-SE")}` : `+${(1250 - f.pts).toLocaleString("sv-SE")}`}
+                    </div>
+                    <div style={{ fontSize: 9, color: C.dim }}>{f.pts > 1250 ? "du ligger under" : "du leder"}</div>
+                  </div>
+                )}
+                {f.status === "pending" && <Tag color={C.muted}>Väntande</Tag>}
+              </div>
+              {i < friends.length - 1 && <Divider />}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* ── TAB: LEADERBOARD ── */}
+      {tab === "leaderboard" && (
+        <div style={{ marginTop: 4 }}>
+          <Divider />
+          <div style={{ padding: "12px 20px 10px" }}>
+            <p style={{ margin: 0, fontSize: 10, color: C.dim, lineHeight: 1.6 }}>Anonymt rankingsystem. Vänner visas med namn.</p>
+          </div>
+
+          {/* Podium */}
+          <div style={{ margin: "0 16px 14px", display: "flex", alignItems: "flex-end", gap: 8 }}>
+            {[leaderboard[1], leaderboard[0], leaderboard[2]].map((u, podiumIdx) => {
+              const rank = podiumIdx === 0 ? 2 : podiumIdx === 1 ? 1 : 3;
+              const heights = [80, 100, 64];
+              const medals = ["🥈", "🥇", "🥉"];
+              const colMap = { 1: C.gold, 2: "#CBD5E1", 3: "#CD7F32" };
+              return (
+                <div key={u.name} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 5 }}>
+                  <div style={{ fontSize: 18 }}>{medals[podiumIdx]}</div>
+                  <div style={{ fontSize: 9, fontWeight: 700, color: u.you ? C.accent : C.dim, textAlign: "center" }}>{u.name}</div>
+                  <div style={{ fontSize: 9, color: C.dim }}>{u.pts.toLocaleString("sv-SE")} pts</div>
+                  <div style={{ width: "100%", height: heights[podiumIdx], background: u.you ? C.accentDim : C.elevated, border: `1px solid ${u.you ? C.accent + "55" : C.border}`, borderRadius: "8px 8px 0 0", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    <span style={{ ...mono(16), color: colMap[rank] }}>#{rank}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <Divider />
+
+          {leaderboard.map((u, i) => (
+            <div key={i}>
+              <div style={{ display: "flex", alignItems: "center", padding: "12px 20px", gap: 12, background: u.you ? C.accentDim : "transparent" }}>
+                <span style={{ ...mono(13), color: u.you ? C.accent : C.muted, minWidth: 22 }}>#{i + 1}</span>
+                <div style={{ width: 32, height: 32, borderRadius: "50%", background: u.friend ? `${C.blue}22` : C.elevated, border: `1px solid ${u.friend ? C.blue + "55" : C.border}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                  <span style={{ fontSize: 9, fontWeight: 700, color: u.friend ? C.blue : C.muted }}>{u.name.split(" ").map(n => n[0]).join("")}</span>
+                </div>
+                <div style={{ flex: 1 }}>
+                  <p style={{ margin: "0 0 2px", fontSize: 12, fontWeight: u.you ? 700 : 500, color: u.you ? C.white : C.dim }}>
+                    {u.name}{u.friend && <span style={{ fontSize: 9, color: C.blue }}> · vän</span>}
+                  </p>
+                  <p style={{ margin: 0, fontSize: 9, color: C.dim }}>{u.streak}v streak</p>
+                </div>
+                <span style={{ ...mono(13), color: u.you ? C.accent : u.friend ? C.blue : C.dim }}>{u.pts.toLocaleString("sv-SE")} pts</span>
+              </div>
+              {i < leaderboard.length - 1 && <Divider />}
+            </div>
+          ))}
+
+          <div style={{ padding: "14px 20px" }}>
+            <div onClick={() => setTab("vänner")} style={{ border: `1px solid ${C.border}`, borderRadius: 12, padding: 13, textAlign: "center", fontSize: 11, color: C.dim, cursor: "pointer", fontWeight: 600 }}>
+              Bjud in vänner för att se dem här →
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div style={{ height: 16 }} />
+      <BottomNav active="profile" onNav={onNav} />
+    </div>
+  );
+}
+
+
+// ═══════════════════════════════════════════════════════════
+// PARTNER DASHBOARD (tredje part / affiliate)
+// ═══════════════════════════════════════════════════════════
+function PartnerScreen() {
+  const [tab, setTab] = useState("översikt");
+  const partner = PARTNERS[0]; // LöLLan Gaming
+
+  const respondents = [
+    { name: "Evelina P.", pts: 1250, surveys: 8,  earned: 87,   joined: "2 mar",  active: true  },
+    { name: "Marcus T.",  pts: 980,  surveys: 6,  earned: 68,   joined: "5 mar",  active: true  },
+    { name: "Johanna K.", pts: 640,  surveys: 4,  earned: 44,   joined: "8 mar",  active: true  },
+    { name: "Björn L.",   pts: 200,  surveys: 1,  earned: 14,   joined: "10 mar", active: false },
+    { name: "Nadia M.",   pts: 0,    surveys: 0,  earned: 0,    joined: "11 mar", active: false },
+  ];
+
+  const totalEarned = respondents.reduce((s, r) => s + r.earned, 0);
+  const activeCount = respondents.filter(r => r.active).length;
+  const totalSurveys = respondents.reduce((s, r) => s + r.surveys, 0);
+
+  const monthData = [
+    { week: "V10", sek: 44  },
+    { week: "V11", sek: 78  },
+    { week: "V12", sek: 213 },
+  ];
+  const maxBar = Math.max(...monthData.map(d => d.sek));
+
+  return (
+    <div style={{ height: "100%", overflowY: "auto", background: C.bg, fontFamily: FONT }}>
+
+      {/* Header */}
+      <div style={{ background: C.surface, borderBottom: `1px solid ${C.border}`, padding: "38px 20px 18px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
+          <div style={{ width: 42, height: 42, borderRadius: 12, background: `${partner.color}22`, border: `1px solid ${partner.color}44`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }}>
+            {partner.emoji}
+          </div>
+          <div>
+            <p style={{ margin: "0 0 2px", ...mono(14), color: C.white }}>{partner.name}</p>
+            <p style={{ margin: 0, fontSize: 10, color: C.dim }}>{partner.category} · {partner.members.toLocaleString("sv-SE")} medlemmar</p>
+          </div>
+          <div style={{ marginLeft: "auto" }}>
+            <div style={{ background: `${C.accent}22`, border: `1px solid ${C.accent}44`, borderRadius: 8, padding: "4px 10px", fontSize: 9, fontWeight: 700, color: C.accent, letterSpacing: "0.1em", textTransform: "uppercase" }}>Partner</div>
+          </div>
+        </div>
+
+        {/* KPI row */}
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
+          {[
+            [`${totalEarned} kr`, "Intjänat totalt", C.accent],
+            [`${activeCount}/${respondents.length}`, "Aktiva respondenter", C.white],
+            [`${totalSurveys}`, "Genomförda enkäter", C.gold],
+          ].map(([v, l, col]) => (
+            <div key={l} style={{ background: C.elevated, border: `1px solid ${C.border}`, borderRadius: 12, padding: "12px 8px", textAlign: "center" }}>
+              <div style={{ ...mono(16), color: col }}>{v}</div>
+              <div style={{ fontSize: 8, color: C.dim, marginTop: 3, lineHeight: 1.3 }}>{l}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Tab bar */}
+      <div style={{ display: "flex", margin: "12px 16px 0", background: C.elevated, borderRadius: 10, padding: 3 }}>
+        {[["översikt", "Översikt"], ["respondenter", "Respondenter"], ["utbetalning", "Utbetalning"]].map(([id, label]) => (
+          <div key={id} onClick={() => setTab(id)} style={{ flex: 1, textAlign: "center", padding: "8px 4px", borderRadius: 8, background: tab === id ? C.surface : "transparent", fontSize: 10, fontWeight: 700, color: tab === id ? C.white : C.dim, cursor: "pointer", transition: "all 0.2s" }}>
+            {label}
+          </div>
+        ))}
+      </div>
+
+      {/* ── TAB: ÖVERSIKT ── */}
+      {tab === "översikt" && (
+        <div style={{ padding: "14px 16px" }}>
+
+          {/* How it works */}
+          <div style={{ background: C.elevated, border: `1px solid ${C.border}`, borderRadius: 14, padding: "14px 16px", marginBottom: 12 }}>
+            <p style={{ margin: "0 0 12px", fontSize: 12, fontWeight: 700, color: C.white }}>Så fungerar affiliate-modellen</p>
+            {[
+              ["1", `Du delar din unika länk med ${partner.name}s community`, C.blue],
+              ["2", "Respondenter registrerar sig och kopplas till er partner-ID", C.accent],
+              ["3", "För varje genomförd enkät tjänar ni en fast provision", C.gold],
+              ["4", "Månadsvis utbetalning till ert bankkonto", "#22C55E"],
+            ].map(([num, text, col]) => (
+              <div key={num} style={{ display: "flex", gap: 12, alignItems: "flex-start", padding: "8px 0", borderTop: num > "1" ? `1px solid ${C.border}` : "none" }}>
+                <div style={{ width: 22, height: 22, borderRadius: "50%", background: `${col}22`, border: `1px solid ${col}44`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                  <span style={{ fontSize: 10, fontWeight: 800, color: col }}>{num}</span>
+                </div>
+                <p style={{ margin: 0, fontSize: 11, color: C.dim, lineHeight: 1.6 }}>{text}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Provision model */}
+          <div style={{ background: C.elevated, border: `1px solid ${C.border}`, borderRadius: 14, padding: "14px 16px", marginBottom: 12 }}>
+            <p style={{ margin: "0 0 12px", fontSize: 12, fontWeight: 700, color: C.white }}>Provisionsmodell</p>
+            {[
+              ["Per genomförd enkät",  "7 kr / enkät",    C.accent],
+              ["Bonusnivå 10+ aktiva", "+2 kr / enkät",   C.gold],
+              ["Bonusnivå 25+ aktiva", "+4 kr / enkät",   C.gold],
+              ["Utbetalningsdag",      "Sista vardagen/mån", C.dim],
+            ].map(([label, val, col]) => (
+              <div key={label} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "9px 0", borderTop: label !== "Per genomförd enkät" ? `1px solid ${C.border}` : "none" }}>
+                <span style={{ fontSize: 11, color: C.dim }}>{label}</span>
+                <span style={{ ...mono(12), color: col }}>{val}</span>
+              </div>
+            ))}
+          </div>
+
+          {/* Earnings chart */}
+          <div style={{ background: C.elevated, border: `1px solid ${C.border}`, borderRadius: 14, padding: "14px 16px", marginBottom: 12 }}>
+            <p style={{ margin: "0 0 14px", fontSize: 12, fontWeight: 700, color: C.white }}>Intäkter per vecka</p>
+            <div style={{ display: "flex", gap: 8, alignItems: "flex-end", height: 80 }}>
+              {monthData.map(d => (
+                <div key={d.week} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 5 }}>
+                  <div style={{ fontSize: 9, color: C.accent, fontWeight: 700 }}>{d.sek} kr</div>
+                  <div style={{ width: "100%", height: `${(d.sek / maxBar) * 60}px`, background: `linear-gradient(180deg, ${C.accent} 0%, ${C.accent}66 100%)`, borderRadius: "4px 4px 0 0", minHeight: 4 }} />
+                  <div style={{ fontSize: 9, color: C.dim }}>{d.week}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Referral link */}
+          <div style={{ background: C.elevated, border: `1px solid ${C.accent}33`, borderRadius: 14, padding: "14px 16px" }}>
+            <p style={{ margin: "0 0 4px", fontSize: 12, fontWeight: 700, color: C.white }}>Din unika värvningslänk</p>
+            <p style={{ margin: "0 0 10px", fontSize: 10, color: C.dim }}>Dela i Discord, nyhetsbrev, sociala medier — varje registrering kopplas automatiskt till er.</p>
+            <div style={{ display: "flex", gap: 8 }}>
+              <div style={{ flex: 1, background: C.surface, border: `1px solid ${C.border}`, borderRadius: 9, padding: "9px 12px", fontSize: 10, color: C.dim }}>
+                pulseplay.se/join/lollan
+              </div>
+              <div style={{ background: C.accent, borderRadius: 9, padding: "9px 14px", fontSize: 11, fontWeight: 700, color: "#0C0C0F", cursor: "pointer", whiteSpace: "nowrap" }}>
+                Kopiera
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── TAB: RESPONDENTER ── */}
+      {tab === "respondenter" && (
+        <div style={{ marginTop: 4 }}>
+          <div style={{ padding: "12px 20px 6px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <p style={{ margin: 0, fontSize: 10, color: C.dim, letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 500 }}>
+              {respondents.length} respondenter kopplade
+            </p>
+            <span style={{ fontSize: 10, color: C.accent, fontWeight: 600 }}>Exportera CSV</span>
+          </div>
+          <Divider />
+          {respondents.map((r, i) => (
+            <div key={i}>
+              <div style={{ display: "flex", alignItems: "center", padding: "13px 20px", gap: 12 }}>
+                <div style={{ width: 34, height: 34, borderRadius: "50%", background: r.active ? `${partner.color}22` : C.elevated, border: `1px solid ${r.active ? partner.color + "44" : C.border}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                  <span style={{ fontSize: 10, fontWeight: 700, color: r.active ? partner.color : C.muted }}>
+                    {r.name.split(" ").map(n => n[0]).join("")}
+                  </span>
+                </div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 2 }}>
+                    <p style={{ margin: 0, fontSize: 12, fontWeight: 600, color: r.active ? C.white : C.dim }}>{r.name}</p>
+                    {!r.active && <span style={{ fontSize: 8, color: C.muted, border: `1px solid ${C.border}`, borderRadius: 4, padding: "1px 5px", fontWeight: 600 }}>INAKTIV</span>}
+                  </div>
+                  <p style={{ margin: 0, fontSize: 10, color: C.dim }}>{r.surveys} enkäter · gick med {r.joined}</p>
+                </div>
+                <div style={{ textAlign: "right" }}>
+                  <div style={{ ...mono(13), color: r.earned > 0 ? C.accent : C.muted }}>{r.earned} kr</div>
+                  <div style={{ fontSize: 9, color: C.dim }}>intjänat</div>
+                </div>
+              </div>
+              {i < respondents.length - 1 && <Divider />}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* ── TAB: UTBETALNING ── */}
+      {tab === "utbetalning" && (
+        <div style={{ padding: "14px 16px" }}>
+
+          {/* Current period */}
+          <div style={{ background: C.elevated, border: `1px solid ${C.accent}33`, borderRadius: 14, padding: "16px 18px", marginBottom: 12 }}>
+            <p style={{ margin: "0 0 4px", fontSize: 10, color: C.dim, letterSpacing: "0.1em", textTransform: "uppercase" }}>Pågående period · Mars 2026</p>
+            <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginBottom: 14 }}>
+              <span style={{ ...mono(34), color: C.accent }}>213</span>
+              <span style={{ fontSize: 13, color: C.dim }}>kr intjänat hittills</span>
+            </div>
+            <div style={{ height: 2, background: C.border, borderRadius: 2 }}>
+              <div style={{ width: "35%", height: "100%", background: C.accent, borderRadius: 2 }} />
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", marginTop: 6 }}>
+              <span style={{ fontSize: 10, color: C.dim }}>Utbetalas 31 mars</span>
+              <span style={{ fontSize: 10, color: C.accent }}>Minst 100 kr för utbetalning</span>
+            </div>
+          </div>
+
+          {/* Payout history */}
+          <p style={{ margin: "0 0 10px", fontSize: 10, color: C.dim, letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 500 }}>Tidigare utbetalningar</p>
+          {[
+            { period: "Februari 2026", amount: 441, date: "28 feb", status: "Utbetalt" },
+            { period: "Januari 2026",  amount: 189, date: "31 jan", status: "Utbetalt" },
+          ].map((p, i) => (
+            <div key={i} style={{ background: C.elevated, border: `1px solid ${C.border}`, borderRadius: 12, padding: "14px 16px", marginBottom: 8, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div>
+                <p style={{ margin: "0 0 3px", fontSize: 12, fontWeight: 600, color: C.white }}>{p.period}</p>
+                <p style={{ margin: 0, fontSize: 10, color: C.dim }}>{p.date}</p>
+              </div>
+              <div style={{ textAlign: "right" }}>
+                <div style={{ ...mono(14), color: C.accent }}>{p.amount} kr</div>
+                <div style={{ fontSize: 9, color: "#22C55E", fontWeight: 600 }}>✓ {p.status}</div>
+              </div>
+            </div>
+          ))}
+
+          {/* Bank account */}
+          <div style={{ background: C.elevated, border: `1px solid ${C.border}`, borderRadius: 14, padding: "14px 16px", marginTop: 4 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div>
+                <p style={{ margin: "0 0 3px", fontSize: 12, fontWeight: 700, color: C.white }}>Utbetalningskonto</p>
+                <p style={{ margin: 0, fontSize: 11, color: C.dim }}>Swedbank · **** 4821</p>
+              </div>
+              <span style={{ fontSize: 11, color: C.accent, fontWeight: 600, cursor: "pointer" }}>Ändra</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div style={{ height: 20 }} />
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════
+// SHELL
+// ═══════════════════════════════════════════════════════════
+const SCREEN_LABELS = { home: "Hem", survey: "Svara", lottery: "Pulse", rewards: "Priser", profile: "Profil" };
+const DESCS = {
+  onboarding: "Intresseväljare — styr anpassningen av hela appen",
+  home:       "Anpassad startsida utifrån dina intressen",
+  survey:     "Enkätflöde med poängbelöning",
+  lottery:    "Kunskapsfråga (juridisk grund) + personaliserad prispott",
+  rewards:    "Intressebaserade prisar sorterade per kategori",
+  profile:    "Redigera intressen, vänner & leaderboard",
+};
+
+function App() {
+  const [screen, setScreen] = useState("onboarding");
+  const [userInterests, setUserInterests] = useState([]);
+
+  const screens = {
+    home:    <HomeScreen    onNav={setScreen} userInterests={userInterests} />,
+    survey:  <SurveyScreen  onNav={setScreen} />,
+    lottery: <LotteryScreen onNav={setScreen} userInterests={userInterests} />,
+    rewards: <RewardsScreen onNav={setScreen} userInterests={userInterests} />,
+    profile: <ProfileScreen onNav={setScreen} userInterests={userInterests} setUserInterests={setUserInterests} />,
+  };
+
+  return (
+    <div style={{ minHeight: "100vh", background: "#070709", display: "flex", flexDirection: "column", alignItems: "center", padding: "36px 20px 52px", fontFamily: FONT }}>
+      <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+      <style>{`* { box-sizing: border-box; } ::-webkit-scrollbar { display: none; }`}</style>
+
+      <div style={{ textAlign: "center", marginBottom: 22 }}>
+        <div style={{ display: "inline-flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
+          <span style={{ ...mono(22, 900), color: C.white, letterSpacing: "-0.04em" }}>PulsePlay</span>
+          <span style={{ fontSize: 10, color: C.accent, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase" }}>Beta</span>
+        </div>
+        <p style={{ margin: 0, fontSize: 10, color: C.muted, letterSpacing: "0.12em", textTransform: "uppercase" }}>UI Mockup v6</p>
+      </div>
+
+      <div style={{ display: "flex", gap: 6, marginBottom: 26, flexWrap: "wrap", justifyContent: "center" }}>
+        {[["onboarding", "Onboarding"], ...Object.entries(SCREEN_LABELS)].map(([key, label]) => (
+          <button key={key} onClick={() => setScreen(key)} style={{ background: screen === key ? C.accent : "transparent", border: `1px solid ${screen === key ? C.accent : C.border}`, borderRadius: 6, padding: "7px 16px", fontSize: 11, fontWeight: 700, fontFamily: FONT, letterSpacing: "0.04em", color: screen === key ? "#0C0C0F" : C.dim, cursor: "pointer", transition: "all 0.15s" }}>{label}</button>
+        ))}
+      </div>
+
+      {userInterests.length > 0 && screen !== "onboarding" && (
+        <div style={{ display: "flex", gap: 6, marginBottom: 16, flexWrap: "wrap", justifyContent: "center" }}>
+          {userInterests.map(id => {
+            const m = INTERESTS.find(i => i.id === id);
+            return m ? <span key={id} style={{ fontSize: 10, color: m.color, fontFamily: FONT, fontWeight: 600 }}>{m.emoji} {m.label}</span> : null;
+          })}
+          <span style={{ fontSize: 10, color: C.muted, fontFamily: FONT }}>· Valda intressen styr appen</span>
+        </div>
+      )}
+
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 20 }}>
+        <div style={{ width: 320, height: 650, borderRadius: 48, background: "#0A0A0D", padding: "14px 12px", boxShadow: "0 0 0 1px rgba(255,255,255,0.05), 0 40px 80px rgba(0,0,0,0.7)" }}>
+          <div style={{ position: "relative" }}>
+            <div style={{ position: "absolute", top: 0, left: "50%", transform: "translateX(-50%)", width: 88, height: 24, background: "#0A0A0D", borderRadius: "0 0 16px 16px", zIndex: 10 }} />
+          </div>
+          <div style={{ width: "100%", height: "100%", borderRadius: 36, overflow: "hidden", background: C.bg }}>
+            {screen === "onboarding"
+              ? <OnboardingScreen onDone={() => setScreen("home")} setUserInterests={setUserInterests} />
+              : screens[screen]
+            }
+          </div>
+        </div>
+
+        <div style={{ textAlign: "center" }}>
+          <p style={{ margin: "0 0 4px", ...mono(15), color: C.white }}>{screen === "onboarding" ? "Onboarding" : SCREEN_LABELS[screen]}</p>
+          <p style={{ margin: 0, fontSize: 11, color: C.muted }}>{DESCS[screen]}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
